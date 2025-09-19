@@ -20,7 +20,7 @@ export class LocationStore {
         this.hasPermission = ok;
       });
       if (!ok) {
-        throw new Error('Permission denied');
+        throw new Error('Доступ к геолокации отклонён. Разрешите доступ в настройках.');
       }
       const coords = await LocationService.getCurrentCoordinates();
       runInAction(() => {
@@ -28,12 +28,16 @@ export class LocationStore {
       });
     } catch (e: any) {
       runInAction(() => {
-        this.error = e?.message ?? 'Location error';
+        this.error = e?.message ?? 'Ошибка геолокации';
       });
     } finally {
       runInAction(() => {
         this.isRequesting = false;
       });
     }
+  }
+
+  async openSettings() {
+    await LocationService.openAppSettings();
   }
 }

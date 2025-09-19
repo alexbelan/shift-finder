@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useRootStore } from '../../app/store/RootStore';
-import { FlatList, RefreshControl, Text, View } from 'react-native';
+import { FlatList, RefreshControl, Text, View, Button } from 'react-native';
 import { ShiftCard } from '../../entities/shift/ui/ShiftCard';
 
 export const ShiftListScreen = observer(({ navigation }: any) => {
@@ -27,10 +27,26 @@ export const ShiftListScreen = observer(({ navigation }: any) => {
 
   const isRefreshing = shift.isLoading || location.isRequesting;
 
-  if (location.error) {
+  if (location.error && !location.hasPermission) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-        <Text>Ошибка геолокации: {location.error}</Text>
+        <Text style={{ textAlign: 'center', marginBottom: 12 }}>
+          Ошибка геолокации: {location.error}
+        </Text>
+        <Button title="Открыть настройки" onPress={() => location.openSettings()} />
+        <View style={{ height: 8 }} />
+        <Button title="Повторить" onPress={() => location.requestAndFetch()} />
+      </View>
+    );
+  }
+
+  if (shift.error) {
+    return (
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
+        <Text style={{ textAlign: 'center', marginBottom: 12 }}>
+          Ошибка загрузки: {shift.error}
+        </Text>
+        <Button title="Повторить" onPress={load} />
       </View>
     );
   }
@@ -38,7 +54,8 @@ export const ShiftListScreen = observer(({ navigation }: any) => {
   if (!shift.isLoading && shift.items.length === 0 && location.coords) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 }}>
-        <Text>Смены не найдены</Text>
+        <Text style={{ marginBottom: 12 }}>Смены не найдены</Text>
+        <Button title="Обновить" onPress={load} />
       </View>
     );
   }

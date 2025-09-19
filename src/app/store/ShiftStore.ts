@@ -37,7 +37,7 @@ export class ShiftStore {
       });
     } catch (e: any) {
       runInAction(() => {
-        this.error = e?.message ?? 'Failed to load shifts';
+        this.error = e?.message ?? 'Не удалось загрузить смены';
       });
     } finally {
       runInAction(() => {
