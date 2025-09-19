@@ -13,8 +13,10 @@ export class UiStore {
 
 export class RootStore {
   ui: UiStore;
+  location: import('./LocationStore').LocationStore;
   constructor() {
     this.ui = new UiStore();
+    this.location = new (require('./LocationStore').LocationStore)();
   }
 }
 
