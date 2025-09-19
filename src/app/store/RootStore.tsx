@@ -14,9 +14,11 @@ export class UiStore {
 export class RootStore {
   ui: UiStore;
   location: import('./LocationStore').LocationStore;
+  shift: import('./ShiftStore').ShiftStore;
   constructor() {
     this.ui = new UiStore();
     this.location = new (require('./LocationStore').LocationStore)();
+    this.shift = new (require('./ShiftStore').ShiftStore)();
   }
 }
 
