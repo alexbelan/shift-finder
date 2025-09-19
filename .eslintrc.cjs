@@ -1,9 +1,6 @@
 module.exports = {
   root: true,
-  extends: [
-    '@react-native',
-    'plugin:prettier/recommended',
-  ],
+  extends: ['@react-native', 'plugin:prettier/recommended'],
   parserOptions: {
     ecmaVersion: 2022,
     sourceType: 'module',
@@ -16,12 +13,5 @@ module.exports = {
   rules: {
     'prettier/prettier': ['error'],
   },
-  ignorePatterns: [
-    'node_modules/',
-    'android/',
-    'ios/',
-    'vendor/',
-  ],
+  ignorePatterns: ['node_modules/', 'android/', 'ios/', 'vendor/'],
 };
-
-
