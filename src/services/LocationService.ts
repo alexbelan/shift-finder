@@ -1,5 +1,11 @@
 import Geolocation, { GeoPosition } from 'react-native-geolocation-service';
-import { PERMISSIONS, RESULTS, request, check, openSettings } from 'react-native-permissions';
+import {
+  PERMISSIONS,
+  RESULTS,
+  request,
+  check,
+  openSettings,
+} from 'react-native-permissions';
 import { Platform } from 'react-native';
 
 export type Coordinates = { latitude: number; longitude: number };
@@ -32,7 +38,7 @@ export class LocationService {
             latitude: pos.coords.latitude,
             longitude: pos.coords.longitude,
           }),
-        (error) => reject(error),
+        error => reject(error),
         {
           enableHighAccuracy: true,
           timeout: 15000,

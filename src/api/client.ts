@@ -5,15 +5,13 @@ export const apiClient = axios.create({
   timeout: 15000,
 });
 
-apiClient.interceptors.request.use((config) => {
-  // You can attach headers or params here
+apiClient.interceptors.request.use(config => {
   return config;
 });
 
 apiClient.interceptors.response.use(
-  (response) => response,
+  response => response,
   (error: AxiosError) => {
-    // Centralized error normalization/logging
     return Promise.reject(error);
   },
 );

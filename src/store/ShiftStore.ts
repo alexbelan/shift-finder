@@ -1,6 +1,6 @@
 import { makeAutoObservable, runInAction } from 'mobx';
-import { Shift } from '../../entities/shift/schema';
-import { fetchShiftsByCoords } from '../../shared/api';
+import { Shift } from '@/types/shift';
+import { fetchShiftsByCoords } from '@/api';
 
 export class ShiftStore {
   isLoading: boolean = false;
@@ -14,7 +14,9 @@ export class ShiftStore {
 
   get selected(): Shift | null {
     if (!this.selectedId) return null;
-    return this.items.find((s) => String(s.id) === String(this.selectedId)) ?? null;
+    return (
+      this.items.find(s => String(s.id) === String(this.selectedId)) ?? null
+    );
   }
 
   select(id: string) {

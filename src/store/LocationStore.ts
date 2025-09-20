@@ -1,5 +1,5 @@
 import { makeAutoObservable, runInAction } from 'mobx';
-import { LocationService, Coordinates } from '../../shared/location/LocationService';
+import { LocationService, Coordinates } from '@/services/LocationService';
 
 export class LocationStore {
   hasPermission: boolean = false;
@@ -20,7 +20,9 @@ export class LocationStore {
         this.hasPermission = ok;
       });
       if (!ok) {
-        throw new Error('Доступ к геолокации отклонён. Разрешите доступ в настройках.');
+        throw new Error(
+          'Доступ к геолокации отклонён. Разрешите доступ в настройках.',
+        );
       }
       const coords = await LocationService.getCurrentCoordinates();
       runInAction(() => {

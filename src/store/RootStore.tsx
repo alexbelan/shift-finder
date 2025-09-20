@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useMemo } from 'react';
 import { makeAutoObservable } from 'mobx';
+import { LocationStore } from './LocationStore';
+import { ShiftStore } from './ShiftStore';
 
 export class UiStore {
   isLoading: boolean = false;
@@ -13,12 +15,12 @@ export class UiStore {
 
 export class RootStore {
   ui: UiStore;
-  location: import('./LocationStore').LocationStore;
-  shift: import('./ShiftStore').ShiftStore;
+  location: LocationStore;
+  shift: ShiftStore;
   constructor() {
     this.ui = new UiStore();
-    this.location = new (require('./LocationStore').LocationStore)();
-    this.shift = new (require('./ShiftStore').ShiftStore)();
+    this.location = new LocationStore();
+    this.shift = new ShiftStore();
   }
 }
 
@@ -30,7 +32,13 @@ export function useRootStore(): RootStore {
   return store;
 }
 
-export function StoreProvider({ children }: { children: React.ReactNode }): React.JSX.Element {
+export function StoreProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}): React.JSX.Element {
   const store = useMemo(() => new RootStore(), []);
-  return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
+  return (
+    <StoreContext.Provider value={store}>{children}</StoreContext.Provider>
+  );
 }
