@@ -1,5 +1,6 @@
 import { makeAutoObservable, runInAction } from 'mobx';
 import { LocationService, Coordinates } from '@/services/LocationService';
+import { getErrorMessage } from '@utils/error';
 
 export class LocationStore {
   hasPermission: boolean = false;
@@ -28,9 +29,9 @@ export class LocationStore {
       runInAction(() => {
         this.coords = coords;
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       runInAction(() => {
-        this.error = e?.message ?? 'Ошибка геолокации';
+        this.error = getErrorMessage(e, 'Ошибка геолокации');
       });
     } finally {
       runInAction(() => {

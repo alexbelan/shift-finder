@@ -1,15 +1,10 @@
 import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { RouteProp, useRoute } from '@react-navigation/native';
 import { Text, View, StyleSheet, Image, ScrollView } from 'react-native';
-import type { Shift } from '@/types/shift';
-import { useRootStore } from '@/store';
+import { useShiftDetails } from '@hooks/useShiftDetails';
 
 export const ShiftDetailsScreen = observer(() => {
-  const route = useRoute<RouteProp<Record<string, { id: string }>, string>>();
-  const { shift } = useRootStore();
-  const id = String((route.params as any)?.id ?? '');
-  const item = shift.items.find((s: Shift) => String(s.id) === id);
+  const { item } = useShiftDetails();
 
   if (!item) {
     return (
@@ -29,7 +24,7 @@ export const ShiftDetailsScreen = observer(() => {
             resizeMode="cover"
           />
         )}
-        <View style={{ flex: 1 }}>
+        <View style={styles.detailsContent}>
           <Text style={styles.title}>{item.companyName}</Text>
           <Text style={styles.muted} numberOfLines={2}>
             {item.address}
@@ -94,5 +89,8 @@ const styles = StyleSheet.create({
     borderColor: '#eee',
     padding: 12,
     gap: 6,
+  },
+  detailsContent: {
+    flex: 1,
   },
 });

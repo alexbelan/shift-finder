@@ -1,6 +1,7 @@
 import { makeAutoObservable, runInAction } from 'mobx';
-import { Shift } from '@/types/shift';
-import { fetchShiftsByCoords } from '@/api';
+import { Shift } from '@typings/shift';
+import { fetchShiftsByCoords } from '@api/shift';
+import { getErrorMessage } from '@utils/error';
 
 export class ShiftStore {
   isLoading: boolean = false;
@@ -37,9 +38,9 @@ export class ShiftStore {
       runInAction(() => {
         this.items = data;
       });
-    } catch (e: any) {
+    } catch (e: unknown) {
       runInAction(() => {
-        this.error = e?.message ?? 'Не удалось загрузить смены';
+        this.error = getErrorMessage(e, 'Не удалось загрузить смены');
       });
     } finally {
       runInAction(() => {

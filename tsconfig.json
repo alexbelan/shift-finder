@@ -3,7 +3,12 @@
   "compilerOptions": {
     "baseUrl": "./src",
     "paths": {
-      "@/*": ["*"]
+      "@/*": ["*"],
+      "@ui/*": ["shared/ui/*"],
+      "@api/*": ["shared/api/*"],
+      "@hooks/*": ["shared/hooks/*"],
+      "@typings/*": ["shared/types/*"],
+      "@utils/*": ["shared/utils/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],

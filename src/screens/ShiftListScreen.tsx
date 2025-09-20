@@ -1,6 +1,5 @@
-import React, { useCallback, useEffect } from 'react';
+import React from 'react';
 import { observer } from 'mobx-react-lite';
-import { useRootStore } from '@/store';
 import {
   FlatList,
   RefreshControl,
@@ -9,82 +8,76 @@ import {
   Button,
   StyleSheet,
 } from 'react-native';
-import { ShiftCard } from '@/ui/ShiftCard';
+import { ShiftCard } from '@ui/ShiftCard';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import type { RootStackParamList } from '@typings/navigation';
+import { useShiftList } from '@hooks/useShiftList';
 
-export const ShiftListScreen = observer(({ navigation }: any) => {
-  const { location, shift } = useRootStore();
+type ShiftListScreenProps = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
-  const load = useCallback(async () => {
-    if (!location.coords) return;
-    const { latitude, longitude } = location.coords;
-    await shift.fetchByLocation(latitude, longitude);
-  }, [location.coords, shift]);
+export const ShiftListScreen = observer(
+  ({ navigation }: ShiftListScreenProps) => {
+    const {
+      items,
+      isRefreshing,
+      load,
+      shiftError,
+      locationError,
+      hasPermission,
+      requestAndFetch,
+      openSettings,
+      isEmpty,
+    } = useShiftList();
 
-  useEffect(() => {
-    if (!location.coords && !location.isRequesting) {
-      location.requestAndFetch();
+    if (locationError && !hasPermission) {
+      return (
+        <View style={styles.centered}>
+          <Text style={styles.centeredText}>
+            Ошибка геолокации: {locationError}
+          </Text>
+          <Button title="Открыть настройки" onPress={openSettings} />
+          <View style={styles.spacer} />
+          <Button title="Повторить" onPress={requestAndFetch} />
+        </View>
+      );
     }
-  }, [location]);
 
-  useEffect(() => {
-    if (location.coords) {
-      load();
+    if (shiftError) {
+      return (
+        <View style={styles.centered}>
+          <Text style={styles.centeredText}>Ошибка загрузки: {shiftError}</Text>
+          <Button title="Повторить" onPress={load} />
+        </View>
+      );
     }
-  }, [location.coords, load]);
 
-  const isRefreshing = shift.isLoading || location.isRequesting;
+    if (isEmpty) {
+      return (
+        <View style={styles.centered}>
+          <Text style={styles.notFound}>Смены не найдены</Text>
+          <Button title="Обновить" onPress={load} />
+        </View>
+      );
+    }
 
-  if (location.error && !location.hasPermission) {
     return (
-      <View style={styles.centered}>
-        <Text style={styles.centeredText}>
-          Ошибка геолокации: {location.error}
-        </Text>
-        <Button
-          title="Открыть настройки"
-          onPress={() => location.openSettings()}
-        />
-        <View style={styles.spacer} />
-        <Button title="Повторить" onPress={() => location.requestAndFetch()} />
-      </View>
+      <FlatList
+        contentContainerStyle={styles.listContent}
+        data={items}
+        keyExtractor={item => item.id}
+        renderItem={({ item }) => (
+          <ShiftCard
+            item={item}
+            onPress={() => navigation.navigate('Details', { id: item.id })}
+          />
+        )}
+        refreshControl={
+          <RefreshControl refreshing={isRefreshing} onRefresh={load} />
+        }
+      />
     );
-  }
-
-  if (shift.error) {
-    return (
-      <View style={styles.centered}>
-        <Text style={styles.centeredText}>Ошибка загрузки: {shift.error}</Text>
-        <Button title="Повторить" onPress={load} />
-      </View>
-    );
-  }
-
-  if (!shift.isLoading && shift.items.length === 0 && location.coords) {
-    return (
-      <View style={styles.centered}>
-        <Text style={styles.notFound}>Смены не найдены</Text>
-        <Button title="Обновить" onPress={load} />
-      </View>
-    );
-  }
-
-  return (
-    <FlatList
-      contentContainerStyle={styles.listContent}
-      data={shift.items}
-      keyExtractor={item => item.id}
-      renderItem={({ item }) => (
-        <ShiftCard
-          item={item}
-          onPress={() => navigation.navigate('Details', { id: item.id })}
-        />
-      )}
-      refreshControl={
-        <RefreshControl refreshing={isRefreshing} onRefresh={load} />
-      }
-    />
-  );
-});
+  },
+);
 
 const styles = StyleSheet.create({
   centered: {

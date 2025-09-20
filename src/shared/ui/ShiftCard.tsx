@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { View, Text, Image, Pressable, StyleSheet } from 'react-native';
-import { Shift } from '@/types/shift';
+import { Shift } from '@typings/shift';
 
 type Props = {
   item: Shift;
@@ -18,7 +18,7 @@ export const ShiftCard = memo(function ShiftCard({ item, onPress }: Props) {
             resizeMode="cover"
           />
         )}
-        <View style={{ flex: 1 }}>
+        <View style={styles.content}>
           <Text style={styles.title} numberOfLines={1}>
             {item.companyName}
           </Text>
@@ -79,5 +79,8 @@ const styles = StyleSheet.create({
   },
   price: {
     fontWeight: '700',
+  },
+  content: {
+    flex: 1,
   },
 });
